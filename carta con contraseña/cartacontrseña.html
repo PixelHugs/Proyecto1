@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>login novia</title>
+  <style>
+    /* Tu CSS permanece igual */
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#7c3aed;
+      --muted:#94a3b8;
+      --danger:#ef4444;
+      --ok:#10b981;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
+      background-image: url("fondocontrasena.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color:#080c10;
+      padding:100px;
+    }
+    .card{
+      width:100%;
+      max-width:420px;
+      background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));
+      border-radius:14px;
+      padding:22px;
+      box-shadow:0 12px 40px rgba(2,6,23,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    h1{font-size:18px;margin:0 0 8px}
+    p.lead{margin:0 0 16px;color:var(--muted);font-size:13px}
+    .display{
+      height:54px;
+      border-radius:10px;
+      background:rgba(255,255,255,0.02);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:26px;
+      letter-spacing:6px;
+      margin-bottom:14px;
+      border:1px solid rgba(255,255,255,0.03);
+      user-select:none;
+    }
+    .display .dots{font-family:monospace}
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+    }
+    .key{
+      padding:16px 0;
+      border-radius:12px;
+      background:rgba(255,255,255,0.03);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:20px;
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,0.02);
+      transition:transform .08s ease, background .12s;
+    }
+    .key:active{transform:translateY(2px)}
+    .row-actions{display:flex;gap:10px;margin-top:12px}
+    button.btn{
+      flex:1;padding:10px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:700;
+    }
+    .btn.enter{background:var(--accent);color:white}
+    .btn.clear{background:#334155;color:#e6eef8}
+    .msg{margin-top:12px;padding:10px;border-radius:8px;font-size:14px;display:none}
+    .msg.error{background:rgba(239,68,68,0.08);color:#ffb4b4;border:1px solid rgba(239,68,68,0.12)}
+    .msg.success{background:rgba(16,185,129,0.08);color:#c6f6e8;border:1px solid rgba(16,185,129,0.12)}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Contraseña para ingresar, amor ❤️</h1>
+    <p class="lead">Introduce el PIN secreto</p>
+
+    <div class="display" id="display">
+      <span class="dots" id="dots">••••</span>
+    </div>
+
+    <div class="grid" id="keypad">
+      <button class="key" data-key="1">1</button>
+      <button class="key" data-key="2">2</button>
+      <button class="key" data-key="3">3</button>
+      <button class="key" data-key="4">4</button>
+      <button class="key" data-key="5">5</button>
+      <button class="key" data-key="6">6</button>
+      <button class="key" data-key="7">7</button>
+      <button class="key" data-key="8">8</button>
+      <button class="key" data-key="9">9</button>
+    </div>
+
+    <div class="row-actions">
+      <button class="btn clear" id="backspace">Borrar ←</button>
+      <button class="btn enter" id="enter">Entrar ✓</button>
+    </div>
+
+    <div id="message" class="msg"></div>
+  </main>
+
+  <!-- Audio para reproducir -->
+  <audio id="musica" src="sonido/can you.mpeg" preload="auto"></audio>
+
+  <script>
+    const CORRECT_PIN = '1234';
+    const TARGET_URL = 'carta.html';
+
+    const dots = document.getElementById('dots');
+    const keypad = document.getElementById('keypad');
+    const backspaceBtn = document.getElementById('backspace');
+    const enterBtn = document.getElementById('enter');
+    const message = document.getElementById('message');
+    const audio = document.getElementById('musica');
+
+    let pin = '';
+    let pinCorrectoIngresado = false;
+
+    function updateDisplay() {
+      dots.textContent = pin.length ? '•'.repeat(pin.length) : '••••';
+    }
+
+    function showMessage(text, type='error') {
+      message.className = 'msg ' + (type === 'success' ? 'success' : 'error');
+      message.textContent = text;
+      message.style.display = 'block';
+    }
+
+    keypad.addEventListener('click', (e) => {
+      const key = e.target.dataset.key;
+      if (key && /^[1-9]$/.test(key) && pin.length < 8) {
+        pin += key;
+        updateDisplay();
+      }
+    });
+
+    backspaceBtn.addEventListener('click', () => {
+      pin = pin.slice(0, -1);
+      updateDisplay();
+    });
+
+    enterBtn.addEventListener('click', () => {
+      if (!pin) {
+        showMessage('Ingresa tu PIN antes de continuar.');
+        return;
+      }
+      if (pin === CORRECT_PIN) {
+        showMessage('PIN correcto. Reproduciendo sonido...', 'success');
+        pinCorrectoIngresado = true;
+        audio.play().catch(() => {
+          // Si el audio no puede reproducirse, redirige igual
+          window.location.href = TARGET_URL;
+        });
+        audio.onended = () => {
+          window.location.href = TARGET_URL;
+        };
+        // Respaldo: redirigir si audio tarda más de 5 segundos
+        setTimeout(() => {
+          window.location.href = TARGET_URL;
+        }, 5000);
+      } else {
+        showMessage('PIN incorrecto. Intenta nuevamente.');
+        pin = '';
+        updateDisplay();
+      }
+    });
+
+    // Al volver a la pestaña, si ya se ingresó el PIN correcto, vuelve a reproducir el audio
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && pinCorrectoIngresado) {
+        audio.play().catch(() => {
+          // Ignora error si no puede reproducir
+        });
+      }
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
